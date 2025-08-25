@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.name }}'s Profile{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Header Section -->
+    <div class="header-section mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="avatar-circle me-3">
+                    {{ user.name[0]|upper }}
+                </div>
+                <div>
+                    <h1 class="display-6 fw-bold mb-1">{{ user.name }}</h1>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-building me-2"></i>{{ user.department }}
+                        <span class="mx-2">•</span>
+                        <i class="fas fa-map-marker-alt me-2"></i>{{ user.location }}
+                    </p>
+                </div>
+            </div>
+            <div>
+                <a href="{{ url_for('edit_user_profile', user_id=user._id) }}" class="btn btn-primary">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </a>
+                <a href="{{ url_for('manager') }}" class="btn btn-outline-secondary ms-2">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Manager View
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Basic Information -->
+        <div class="col-md-4">
+            <div class="card profile-section mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-info-circle me-2 text-primary"></i>Basic Information
+                    </h5>
+                    <div class="info-item mb-3">
+                        <label class="text-muted small">Email</label>
+                        <p class="mb-0">{{ user.email }}</p>
+                    </div>
+                    <div class="info-item mb-3">
+                        <label class="text-muted small">Role</label>
+                        <p class="mb-0">
+                            <span class="badge bg-{{ 'success' if user.role == 'manager' else 'info' }}">
+                                {{ user.role|title }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="info-item mb-3">
+                        <label class="text-muted small">Availability</label>
+                        <p class="mb-0">{{ user.availability }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skills and Certifications -->
+        <div class="col-md-4">
+            <div class="card profile-section mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-code me-2 text-primary"></i>Skills & Certifications
+                    </h5>
+                    <div class="info-item mb-3">
+                        <label class="text-muted small">Skills</label>
+                        <div class="skills-container">
+                            {% if user.skills %}
+                                {% for skill in user.skills %}
+                                    <span class="skill-tag">{{ skill }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted small mb-0">No skills listed</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label class="text-muted small">Certifications</label>
+                        <div class="certifications-container">
+                            {% if user.certifications %}
+                                {% for cert in user.certifications %}
+                                    <div class="certification-item">
+                                        <i class="fas fa-certificate text-primary me-2"></i>{{ cert }}
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted small mb-0">No certifications listed</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Projects -->
+        <div class="col-md-4">
+            <div class="card profile-section mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-project-diagram me-2 text-primary"></i>Current Projects
+                    </h5>
+                    <div class="projects-container">
+                        {% if current_projects %}
+                            {% for project in current_projects %}
+                                <div class="project-item mb-2">
+                                    <a href="{{ url_for('view_project', project_id=project._id) }}" class="text-decoration-none">
+                                        <i class="fas fa-folder-open text-primary me-2"></i>{{ project.name }}
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted small mb-0">No current projects</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bio Section -->
+    {% if user.bio %}
+    <div class="card profile-section mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">
+                <i class="fas fa-user me-2 text-primary"></i>About
+            </h5>
+            <p class="mb-0">{{ user.bio }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recommendations Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-lightbulb me-2 text-primary"></i>Skill-Based Recommendations
+                    </h5>
+                    {% if recommendations %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th>Recommended User</th>
+                                        <th>Matching Skills</th>
+                                        <th>Match Percentage</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for rec in recommendations %}
+                                        <tr>
+                                            <td>
+                                                <a href="{{ url_for('view_project', project_id=rec.project._id) }}">
+                                                    {{ rec.project.name }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <!-- This is a project recommendation for the current user -->
+                                                <span>{{ user.name }}</span>
+                                            </td>
+                                            <td>
+                                                {% for skill in rec.matching_skills %}
+                                                    <span class="badge bg-info me-1">{{ skill }}</span>
+                                                {% endfor %}
+                                            </td>
+                                            <td>
+                                                <div class="progress" style="height: 20px;">
+                                                    <div class="progress-bar {% if rec.match_percentage >= 80 %}bg-success{% elif rec.match_percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                                                        role="progressbar"
+                                                        style="width: {{ rec.match_percentage }}%;"
+                                                        aria-valuenow="{{ rec.match_percentage }}"
+                                                        aria-valuemin="0"
+                                                        aria-valuemax="100">
+                                                        {{ rec.match_percentage }}%
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('view_project', project_id=rec.project._id) }}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i> View Project
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No recommendations available at this time.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        animation: fadeIn 0.5s ease;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .header-section {
+        background: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+    }
+
+    .profile-section {
+        transition: var(--transition);
+    }
+
+    .profile-section:hover {
+        transform: translateY(-5px);
+    }
+
+    .avatar-circle {
+        width: 60px;
+        height: 60px;
+        background-color: #007bff;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .info-item label {
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+
+    .skills-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .skill-tag {
+        display: inline-block;
+        padding: 4px 8px;
+        background-color: #e9ecef;
+        border-radius: 4px;
+        margin-right: 5px;
+        margin-bottom: 5px;
+        font-size: 0.9em;
+    }
+
+    .certification-item {
+        margin-bottom: 5px;
+    }
+
+    .progress {
+        background-color: #e9ecef;
+    }
+</style>
+{% endblock %} 

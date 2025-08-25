@@ -1,0 +1,825 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<body data-user-role="{{ user.role|lower }}">
+<div class="container mt-4">
+    <!-- Welcome Section -->
+    <div class="welcome-section mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-6 fw-bold">
+                    <i class="fas fa-user-circle text-primary me-2"></i>
+                    Welcome, {{ user.name }}!
+                </h1>
+                <p class="text-muted">
+                    <i class="fas fa-building me-2"></i>{{ user.department }}
+                    <span class="ms-3">
+                        <i class="fas fa-clock me-2"></i>{{ user.availability }}
+                    </span>
+                    <span class="ms-3">
+                        <i class="fas fa-user-tag me-2"></i>{{ user.role|title }}
+                    </span>
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{{ url_for('profile') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="dashboard-card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Skills</h6>
+                            <h2 class="mb-0">{{ user.skills|length }}</h2>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dashboard-card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Certifications</h6>
+                            <h2 class="mb-0">{{ user.certifications|length }}</h2>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dashboard-card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Current Projects</h6>
+                            <h2 class="mb-0">{{ projects|length }}</h2>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Section -->
+    <div class="row g-4" id="projectsGrid">
+        <div class="col-md-8">
+            <div class="card" style="opacity: 1; transform: translateY(0px); transition: opacity 0.5s, transform 0.5s;">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">All Projects</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Filter Form -->
+                    
+                    <div class="row g-4" id="projects-list">
+                        <!-- Projects will be loaded here -->
+                        <div class="row g-4" id="projects-list">
+                            {% if projects %}
+                                {% for project in projects %}
+                                <div class="col-md-6 col-lg-4 project-card">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h5 class="card-title mb-2">{{ project.name }}</h5>
+                                            <p class="text-muted mb-3">
+                                                <i class="fas fa-building me-2"></i>{{ project.department }}
+                                            </p>
+                                            <div class="project-details mb-3">
+                                                <p class="mb-2">
+                                                    <i class="fas fa-calendar me-2 text-primary"></i>
+                                                    {{ project.start_date }} - {{ project.end_date }}
+                                                </p>
+                                                <p class="mb-2">
+                                                    <i class="fas fa-info-circle me-2 text-primary"></i>
+                                                    {{ project.description[:100] }}...
+                                                </p>
+                                            </div>
+                                            <div class="skills-section mb-3">
+                                                <h6 class="mb-2">Required Skills</h6>
+                                                <div class="skills-container">
+                                                    {% if project.requiredSkills %}
+                                                        {% for skill in project.requiredSkills %}
+                                                            <span class="skill-tag">{{ skill }}</span>
+                                                        {% endfor %}
+                                                    {% else %}
+                                                        <p class="text-muted small">No skills specified</p>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            {% if project._id|string not in user.currentProjects|map(attribute='_id')|list %}
+                                            <div class="text-center mt-3">
+                                                <button class="btn btn-primary accept-project" data-project-id="{{ project._id }}">
+                                                    <i class="fas fa-check me-2"></i>Accept Project
+                                                </button>
+                                            </div>
+                                            {% else %}
+                                            <div class="text-center mt-3">
+                                                <span class="badge bg-success">Already Accepted</span>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted">No projects available.</p>
+                            {% endif %}
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <!-- Skills Section -->
+            <div class="card mb-4" style="opacity: 1; transform: translateY(0px); transition: opacity 0.5s, transform 0.5s;">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-code text-primary me-2"></i>Your Skills
+                    </h5>
+                    <div class="skills-container">
+                        {% if user.skills %}
+                            {% for skill in user.skills %}
+                                <span class="skill-tag">{{ skill }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">No skills added yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <!-- Certifications Section -->
+            <div class="card" style="opacity: 1; transform: translateY(0px); transition: opacity 0.5s, transform 0.5s;">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-certificate text-primary me-2"></i>Certifications
+                    </h5>
+                    <div class="certifications-container">
+                        {% if user.certifications %}
+                            {% for cert in user.certifications %}
+                                <div class="certification-item">
+                                    <i class="fas fa-award text-warning me-2"></i>
+                                    {{ cert }}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">No certifications added yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Matching Employees Modal -->
+<div class="modal fade" id="matchingEmployeesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Matching Employees</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="matching-employees-list">
+                    <!-- Matching employees will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        animation: fadeIn 0.5s ease;
+    }
+
+    .welcome-section {
+        background: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+    }
+
+    .dashboard-card {
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .dashboard-card .icon {
+        font-size: 2.5rem;
+        opacity: 0.8;
+    }
+
+    .skill-tag {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        margin: 0.25rem;
+        background: #e3f2fd;
+        color: #1976d2;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: 1px solid #90caf9;
+    }
+
+    .skill-tag:hover {
+        background: #1976d2;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .certification-item {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        transition: all 0.3s ease;
+    }
+
+    .certification-item:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+    }
+
+    .certification-item i {
+        color: #ffc107;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Project Card Styles */
+    .project-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        background: linear-gradient(145deg, #ffffff, #f8f9fa);
+    }
+
+    .project-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .project-card .card-title {
+        color: #267e1a;
+        font-weight: 600;
+    }
+
+    .project-card .text-muted {
+        color: #546e7a !important;
+    }
+
+    .project-card .detail-item {
+        color: #455a64;
+    }
+
+    .project-card .detail-item i {
+        color: #1976d2;
+    }
+
+    .project-card .card-text {
+        color: #37474f;
+    }
+
+    .project-card .btn-outline-primary {
+        color: #1976d2;
+        border-color: #1976d2;
+    }
+
+    .project-card .btn-outline-primary:hover {
+        background-color: #1976d2;
+        color: white;
+    }
+
+    .project-card .btn-outline-secondary {
+        color: #546e7a;
+        border-color: #546e7a;
+    }
+
+    .project-card .btn-outline-secondary:hover {
+        background-color: #546e7a;
+        color: white;
+    }
+
+    .badge {
+        padding: 0.5em 1em;
+        font-weight: 500;
+    }
+
+    .progress {
+        height: 1.5rem;
+        background-color: #e9ecef;
+    }
+
+    .progress-bar {
+        background-color: #1976d2;
+        transition: width 0.3s ease;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Get CSRF token from meta tag
+function getCSRFToken() {
+    const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    return token;
+}
+
+async function loadProjects() {
+    try {
+        const response = await fetch('/api/projects', {
+            method: 'GET',
+            headers: {
+                'X-CSRF-TOKEN': getCSRFToken(),
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin'
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        // Check if user is a manager
+        const isManager = document.body.getAttribute('data-user-role') === 'manager';
+        
+        if (isManager) {
+            // For managers, show all projects
+            displayProjects(data.projects);
+            
+            // Add manager-specific statistics
+            const stats = calculateProjectStats(data.projects);
+            displayManagerStats(stats);
+        } else {
+            // For regular users, show filtered projects
+            displayProjects(data.projects);
+        }
+    } catch (error) {
+        console.error('Error loading projects:', error);
+        const projectsList = document.getElementById('projects-list');
+        projectsList.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Error loading projects. Please try again later.
+                    <br>
+                    <small class="text-muted">${error.message}</small>
+                </div>
+            </div>
+        `;
+    }
+}
+
+function calculateProjectStats(projects) {
+    const stats = {
+        total: projects.length,
+        byStatus: {},
+        byDepartment: {},
+        skillsInDemand: {}
+    };
+
+    projects.forEach(project => {
+        // Count by status
+        stats.byStatus[project.status] = (stats.byStatus[project.status] || 0) + 1;
+        
+        // Count by department
+        stats.byDepartment[project.department] = (stats.byDepartment[project.department] || 0) + 1;
+        
+        // Count skills in demand
+        project.required_skills.forEach(skill => {
+            stats.skillsInDemand[skill] = (stats.skillsInDemand[skill] || 0) + 1;
+        });
+    });
+
+    return stats;
+}
+
+function displayManagerStats(stats) {
+    const statsContainer = document.createElement('div');
+    statsContainer.className = 'row mb-4';
+    statsContainer.innerHTML = `
+        <div class="col-md-3">
+            <div class="dashboard-card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Total Projects</h6>
+                            <h2 class="mb-0">${stats.total}</h2>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Active Projects</h6>
+                            <h2 class="mb-0">${stats.byStatus['In Progress'] || 0}</h2>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Completed</h6>
+                            <h2 class="mb-0">${stats.byStatus['Completed'] || 0}</h2>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">On Hold</h6>
+                            <h2 class="mb-0">${stats.byStatus['On Hold'] || 0}</h2>
+                        </div>
+                        <div class="icon">
+                            <i class="fas fa-pause-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Insert stats before the projects section
+    const projectsSection = document.getElementById('projectsGrid');
+    projectsSection.parentNode.insertBefore(statsContainer, projectsSection);
+
+    // Add department distribution chart
+    const chartContainer = document.createElement('div');
+    chartContainer.className = 'row mb-4';
+    chartContainer.innerHTML = `
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Projects by Department</h5>
+                    <canvas id="departmentChart"></canvas>
+                </div>
+            </div>
+        </div>
+    `;
+    projectsSection.parentNode.insertBefore(chartContainer, projectsSection);
+
+    // Initialize department chart
+    const ctx = document.getElementById('departmentChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(stats.byDepartment),
+            datasets: [{
+                label: 'Number of Projects',
+                data: Object.values(stats.byDepartment),
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
+
+function displayProjects(projects) {
+    const projectsList = document.getElementById('projects-list');
+    if (!projects || projects.length === 0) {
+        projectsList.innerHTML = '<div class="col-12"><p class="text-muted">No projects found.</p></div>';
+        return;
+    }
+
+    projectsList.innerHTML = projects.map(project => `
+        <div class="col-md-4">
+            <div class="card h-100 project-card" style="opacity: 1; transform: translateY(0px); transition: opacity 0.5s, transform 0.5s;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="card-title mb-0">${project.name}</h5>
+                        <span class="badge ${getStatusBadgeColor(project.status)}">${project.status}</span>
+                    </div>
+                    <div class="project-details mb-3">
+                        <div class="detail-item">
+                            <i class="fas fa-building text-primary me-2"></i>
+                            <span>${project.department}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar-alt text-primary me-2"></i>
+                            <span>${new Date(project.start_date).toLocaleDateString()} - ${new Date(project.end_date).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                    <p class="card-text text-muted mb-3">${project.description}</p>
+                    <div class="skills-section mb-3">
+                        <h6 class="text-primary mb-2">Required Skills:</h6>
+                        <div class="skills-container">
+                            ${project.required_skills.map(skill => `
+                                <span class="skill-tag">${skill}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button class="btn btn-outline-primary btn-sm" onclick="viewProject('${project._id}')">
+                            <i class="fas fa-eye me-2"></i>View
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="editProject('${project._id}')">
+                            <i class="fas fa-edit me-2"></i>Edit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    // Add animation to project cards
+    const projectCards = document.querySelectorAll('.project-card');
+    projectCards.forEach((card, index) => {
+        setTimeout(() => {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+}
+
+function getStatusBadgeColor(status) {
+    switch (status.toLowerCase()) {
+        case 'planning':
+            return 'bg-info';
+        case 'in progress':
+            return 'bg-primary';
+        case 'on hold':
+            return 'bg-warning';
+        case 'completed':
+            return 'bg-success';
+        case 'available':
+            return 'bg-success';
+        default:
+            return 'bg-secondary';
+    }
+}
+
+function viewProject(projectId) {
+    window.location.href = `/projects/${projectId}`;
+}
+
+function editProject(projectId) {
+    window.location.href = `/projects/${projectId}/edit`;
+}
+
+// Project Filter Form Handler
+document.getElementById('projectFilterForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const params = new URLSearchParams();
+    
+    for (const [key, value] of formData.entries()) {
+        if (value) {
+            params.append(key, value);
+        }
+    }
+    
+    try {
+        const response = await fetch(`/api/projects/filter?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+                'X-CSRF-TOKEN': getCSRFToken(),
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin'
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        displayProjects(data.projects);
+    } catch (error) {
+        console.error('Error fetching filtered projects:', error);
+        const projectsList = document.getElementById('projects-list');
+        projectsList.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Error loading filtered projects. Please try again.
+                    <br>
+                    <small class="text-muted">${error.message}</small>
+                </div>
+            </div>
+        `;
+    }
+});
+
+async function viewMatchingEmployees(projectId) {
+    try {
+        const response = await fetch(`/api/projects/${projectId}/matching-employees`, {
+            method: 'GET',
+            headers: {
+                'X-CSRF-TOKEN': getCSRFToken(),
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin'
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        const matchingList = document.getElementById('matching-employees-list');
+        
+        if (!data.employees || data.employees.length === 0) {
+            matchingList.innerHTML = `
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No matching employees found for this project.
+                </div>
+            `;
+        } else {
+            matchingList.innerHTML = data.employees.map(emp => `
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="card-title mb-1">${emp.name}</h5>
+                                <p class="card-text text-muted mb-0">
+                                    <i class="fas fa-building me-1"></i>${emp.department}
+                                    <span class="ms-3">
+                                        <i class="fas fa-clock me-1"></i>${emp.availability}
+                                    </span>
+                                </p>
+                            </div>
+                            <div>
+                                <span class="badge bg-primary">${emp.matchPercentage}% Match</span>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <h6>Skills:</h6>
+                            <div class="skills-container">
+                                ${emp.skills.map(skill => 
+                                    `<span class="skill-tag">${skill}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Show the modal
+        const modal = new bootstrap.Modal(document.getElementById('matchingEmployeesModal'));
+        modal.show();
+    } catch (error) {
+        console.error('Error:', error);
+        const matchingList = document.getElementById('matching-employees-list');
+        matchingList.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                Error loading matching employees: ${error.message}
+            </div>
+        `;
+        const modal = new bootstrap.Modal(document.getElementById('matchingEmployeesModal'));
+        modal.show();
+    }
+}
+
+// Load projects when page loads
+document.addEventListener('DOMContentLoaded', loadProjects);
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM Content Loaded');
+    
+    // Get CSRF token from meta tag
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    console.log('CSRF Token:', csrfToken);
+    
+    const acceptButtons = document.querySelectorAll('.accept-project');
+    console.log('Found accept buttons:', acceptButtons.length);
+    
+    acceptButtons.forEach(button => {
+        button.addEventListener('click', async function() {
+            console.log('Accept button clicked');
+            const projectId = this.dataset.projectId;
+            console.log('Project ID:', projectId);
+            
+            try {
+                console.log('Sending POST request...');
+                const response = await fetch(`/api/projects/${projectId}/accept`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                console.log('Response received:', response);
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (response.ok) {
+                    // Show success message
+                    alert(data.message || 'Project accepted successfully!');
+                    // Reload the page to show updated status
+                    window.location.reload();
+                } else {
+                    // Show error message from server
+                    alert(data.error || 'Failed to accept project. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+
+<script>
+// Form validation
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+</script> 

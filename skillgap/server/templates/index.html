@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <div class="hero-section mb-5">
+        <h1 class="display-4 fw-bold mb-3">Welcome to <span class="text-primary">SkillSync</span></h1>
+        <p class="lead mb-4">Internal Talent Discovery & Allocation Platform</p>
+        <div class="hero-animation mb-5">
+            <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+            <div class="pulse-animation"></div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-6 offset-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-search me-2 text-primary"></i>Find Your Next Opportunity
+                    </h5>
+                    <p class="card-text">Connect with projects that match your skills and interests.</p>
+                    {% if not session.get('user_id') %}
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{{ url_for('register') }}" class="btn btn-primary">
+                                <i class="fas fa-user-plus me-2"></i>Register Now
+                            </a>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center">
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                                <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="features-section mt-5">
+        <h3 class="mb-4">Why SkillSync?</h3>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users text-primary"></i>
+                    </div>
+                    <h4>Discover Talent</h4>
+                    <p>Find the right skills within your organization</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-project-diagram text-primary"></i>
+                    </div>
+                    <h4>Match Projects</h4>
+                    <p>Connect skills with project requirements</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line text-primary"></i>
+                    </div>
+                    <h4>Grow Together</h4>
+                    <p>Develop skills and advance your career</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        position: relative;
+        padding: 2rem 0;
+    }
+    
+    .hero-animation {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .pulse-animation {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: rgba(67, 97, 238, 0.2);
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% {
+            transform: translate(-50%, -50%) scale(0.8);
+            opacity: 0.8;
+        }
+        50% {
+            transform: translate(-50%, -50%) scale(1.2);
+            opacity: 0.4;
+        }
+        100% {
+            transform: translate(-50%, -50%) scale(0.8);
+            opacity: 0.8;
+        }
+    }
+    
+    .feature-card {
+        padding: 2rem;
+        text-align: center;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        transition: var(--transition);
+        height: 100%;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .feature-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .feature-card h4 {
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+</style>
+{% endblock %} 

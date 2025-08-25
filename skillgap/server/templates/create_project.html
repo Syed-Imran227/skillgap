@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Create New Project{% endblock %}
+
+{% block content %}
+<div class="create-project-container">
+    <!-- Header Section -->
+    <div class="header-section mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="display-6 fw-bold mb-1">
+                    <i class="fas fa-plus-circle me-2 text-primary"></i>Create New Project
+                </h1>
+                <p class="text-muted mb-0">Create a new project and assign team members</p>
+            </div>
+            <div>
+                <a href="{{ url_for('manager') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Form -->
+    <div class="card project-form-section">
+        <div class="card-body">
+            <form method="POST" class="needs-validation" novalidate>
+                {{ form.csrf_token }}
+                <!-- Basic Information -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-info-circle me-2 text-primary"></i>Project Information
+                        </h5>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="name" class="form-label">Project Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                        <div class="invalid-feedback">Please provide a project name.</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="department" class="form-label">Department</label>
+                        <select class="form-select" id="department" name="department" required>
+                            <option value="">Select Department</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Design">Design</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Sales">Sales</option>
+                            <option value="HR">HR</option>
+                            <option value="Finance">Finance</option>
+                        </select>
+                        <div class="invalid-feedback">Please select a department.</div>
+                    </div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-calendar me-2 text-primary"></i>Timeline
+                        </h5>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="start_date" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="start_date" name="start_date" required>
+                        <div class="invalid-feedback">Please select a start date.</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="end_date" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="end_date" name="end_date" required>
+                        <div class="invalid-feedback">Please select an end date.</div>
+                    </div>
+                </div>
+
+                <!-- Project Details -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-tasks me-2 text-primary"></i>Project Details
+                        </h5>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+                        <div class="invalid-feedback">Please provide a project description.</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="Planning">Planning</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="On Hold">On Hold</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="requiredSkills" class="form-label">Required Skills</label>
+                        <input type="text" class="form-control" id="requiredSkills" name="requiredSkills" placeholder="Separate skills with commas">
+                        <div class="form-text">Enter required skills separated by commas (e.g., Python, React, MongoDB)</div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Create Project
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .create-project-container {
+        animation: fadeIn 0.5s ease;
+    }
+
+    .header-section {
+        background: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+    }
+
+    .project-form-section {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(var(--primary-rgb), 0.25);
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Form validation
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+
+// Date validation
+document.getElementById('end_date').addEventListener('change', function() {
+    var startDate = document.getElementById('start_date').value;
+    var endDate = this.value;
+    
+    if (startDate && endDate && new Date(endDate) < new Date(startDate)) {
+        this.setCustomValidity('End date must be after start date');
+    } else {
+        this.setCustomValidity('');
+    }
+});
+
+document.getElementById('start_date').addEventListener('change', function() {
+    var endDate = document.getElementById('end_date');
+    if (endDate.value) {
+        endDate.dispatchEvent(new Event('change'));
+    }
+});
+</script>
+{% endblock %} 

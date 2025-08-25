@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">{{ project.name }}</h4>
+                    {% if session.user_role in ['manager', 'admin'] %}
+                    <div>
+                        <a href="{{ url_for('edit_project', project_id=project._id) }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h5>Description</h5>
+                        <p>{{ project.description }}</p>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Project Details</h5>
+                            <ul class="list-unstyled">
+                                <li><strong>Department:</strong> {{ project.department }}</li>
+                                <li><strong>Status:</strong> <span class="badge bg-{{ 'success' if project.status == 'Completed' else 'warning' }}">{{ project.status }}</span></li>
+                                <li><strong>Start Date:</strong> {{ project.start_date }}</li>
+                                <li><strong>End Date:</strong> {{ project.end_date }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Required Skills</h5>
+                            <div class="skills-container">
+                                {% for skill in project.requiredSkills %}
+                                <span class="badge bg-primary me-1">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if project.manager %}
+                    <div class="mb-4">
+                        <h5>Project Manager</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ project.manager.name }}</h6>
+                                <p class="card-text">{{ project.manager.email }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if project.team_members %}
+                    <div class="mb-4">
+                        <h5>Team Members</h5>
+                        <div class="row">
+                            {% for member in project.team_members %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ member.name }}</h6>
+                                        <p class="card-text">{{ member.email }}</p>
+                                        <div class="skills-container">
+                                            {% for skill in member.skills %}
+                                            <span class="badge bg-secondary me-1">{{ skill }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if session.user_role in ['manager', 'admin'] and matching_employees %}
+                    <div class="mb-4">
+                        <h5>Matching Employees</h5>
+                        <p class="text-muted">Employees with skills matching the project requirements</p>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Department</th>
+                                        <th>Matching Skills</th>
+                                        <th>Match %</th>
+                                        <th>Availability</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for employee in matching_employees %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ url_for('view_user_profile', user_id=employee.id) }}">
+                                                {{ employee.name }}
+                                            </a>
+                                        </td>
+                                        <td>{{ employee.department }}</td>
+                                        <td>
+                                            {% for skill in employee.matching_skills %}
+                                            <span class="badge bg-success me-1">{{ skill }}</span>
+                                            {% endfor %}
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar {% if employee.match_percentage >= 80 %}bg-success{% elif employee.match_percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                                                    role="progressbar"
+                                                    style="width: {{ employee.match_percentage }}%"
+                                                    aria-valuenow="{{ employee.match_percentage }}"
+                                                    aria-valuemin="0"
+                                                    aria-valuemax="100">
+                                                    {{ employee.match_percentage }}%
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ employee.availability }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.skills-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- JavaScript removed as per request -->
+{% endblock %}

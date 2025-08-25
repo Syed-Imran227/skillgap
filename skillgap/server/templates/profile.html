@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header Section -->
+    <div class="header-section mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="avatar-circle me-3">
+                    {{ user.name[0]|upper }}
+                </div>
+                <div>
+                    <h1 class="display-6 fw-bold mb-1">Edit Profile</h1>
+                    <p class="text-muted mb-0">{{ user.name }}</p>
+                </div>
+            </div>
+            <div>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Edit Form -->
+    <div class="card edit-form-section">
+        <div class="card-body">
+            <form method="POST" class="needs-validation" novalidate>
+                {{ form.csrf_token }}
+                <!-- Basic Information -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-info-circle me-2 text-primary"></i>Basic Information
+                        </h5>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ user.name }}" required>
+                        <div class="invalid-feedback">Please provide your name.</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="department" class="form-label">Department</label>
+                        <select class="form-select" id="department" name="department" required>
+                            <option value="">Select Department</option>
+                            <option value="Engineering" {% if user.department == 'Engineering' %}selected{% endif %}>Engineering</option>
+                            <option value="Design" {% if user.department == 'Design' %}selected{% endif %}>Design</option>
+                            <option value="Marketing" {% if user.department == 'Marketing' %}selected{% endif %}>Marketing</option>
+                            <option value="Sales" {% if user.department == 'Sales' %}selected{% endif %}>Sales</option>
+                            <option value="HR" {% if user.department == 'HR' %}selected{% endif %}>HR</option>
+                            <option value="Finance" {% if user.department == 'Finance' %}selected{% endif %}>Finance</option>
+                        </select>
+                        <div class="invalid-feedback">Please select your department.</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="location" class="form-label">Location</label>
+                        <input type="text" class="form-control" id="location" name="location" value="{{ user.location }}" required>
+                        <div class="invalid-feedback">Please provide your location.</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="availability" class="form-label">Availability</label>
+                        <select class="form-select" id="availability" name="availability" required>
+                            <option value="Full-time" {% if user.availability == 'Full-time' %}selected{% endif %}>Full-time</option>
+                            <option value="Part-time" {% if user.availability == 'Part-time' %}selected{% endif %}>Part-time</option>
+                            <option value="Contract" {% if user.availability == 'Contract' %}selected{% endif %}>Contract</option>
+                            <option value="Remote" {% if user.availability == 'Remote' %}selected{% endif %}>Remote</option>
+                        </select>
+                        <div class="invalid-feedback">Please select your availability.</div>
+                    </div>
+                </div>
+
+                <!-- Skills and Certifications -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-code me-2 text-primary"></i>Skills & Certifications
+                        </h5>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="skills" class="form-label">Skills</label>
+                        <input type="text" class="form-control" id="skills" name="skills" value="{{ user.skills|join(', ') }}" placeholder="Separate skills with commas">
+                        <div class="form-text">Enter skills separated by commas (e.g., Python, React, MongoDB)</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="certifications" class="form-label">Certifications</label>
+                        <input type="text" class="form-control" id="certifications" name="certifications" value="{{ user.certifications|join(', ') }}" placeholder="Separate certifications with commas">
+                        <div class="form-text">Enter certifications separated by commas</div>
+                    </div>
+                </div>
+
+                <!-- Bio -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-user me-2 text-primary"></i>About
+                        </h5>
+                    </div>
+                    <div class="col-12">
+                        <label for="bio" class="form-label">Bio</label>
+                        <textarea class="form-control" id="bio" name="bio" rows="4" placeholder="Write a brief bio...">{{ user.bio }}</textarea>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .header-section {
+        background: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+    }
+
+    .edit-form-section {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+    }
+
+    .avatar-circle {
+        width: 60px;
+        height: 60px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.5rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(var(--primary-rgb), 0.25);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Form validation
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+</script>
+{% endblock %} 
